@@ -5,10 +5,10 @@ Submitted: 2026-12-15
 
 ## Deliverables
 
-- **Code:** https://github.com/Fan-Yu0/grant-milestone-verifier
+- **Code:** https://github.com/FF12YY/grant-milestone-verifier
 - **Demo:** https://explorer-studio.genlayer.com/address/0xC3A68974608A62F6e33c22c5F8f7B6E6767c8dEF
-- **Docs:** https://github.com/Fan-Yu0/grant-milestone-verifier/blob/master/README.md
-- **Tests:** https://github.com/Fan-Yu0/grant-milestone-verifier/tree/master/tests/direct
+- **Docs:** https://github.com/FF12YY/grant-milestone-verifier/blob/master/README.md
+- **Tests:** https://github.com/FF12YY/grant-milestone-verifier/tree/master/tests/direct
 
 ## Test verification
 
@@ -26,7 +26,7 @@ Recorded result:
 ```
 
 Full captured output:
-https://raw.githubusercontent.com/Fan-Yu0/grant-milestone-verifier/master/examples/test-output.txt
+https://raw.githubusercontent.com/FF12YY/grant-milestone-verifier/master/examples/test-output.txt
 
 ## Evidence summary
 

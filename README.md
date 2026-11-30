@@ -91,7 +91,11 @@ stability.
 | Network | GenLayer Studio |
 | Contract | `0xC3A68974608A62F6e33c22c5F8f7B6E6767c8dEF` |
 | Deploy tx | `0x699d72fcb9248743f617a6660df15055b2310a09a25aeaafa2195e76489c90b5` |
-| Live milestone | `ms-01` |
-| Live result | `APPROVED` — code, demo, docs and tests evidenced |
+| Grant | `genlayer-eco-01` |
+| Live milestone | `ms-02` |
+| Milestone submit tx | `0xa779fecf7e1100fcfd654be09257e59dcfdb3a9f32a7b2065a6a1eec12ec09a9` |
+| Assessment tx | `0x42b3c23f384ab74401671536f094759e4ada741c15554c9c8cc1cd07aac79094` |
+| Live result | `APPROVED` - code, demo, docs and tests evidenced |
+| Masks | `present_mask=15`, `missing_mask=0` |
 
 See `evidence/live.json` for the captured assessment.
