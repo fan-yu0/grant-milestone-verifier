@@ -12,12 +12,12 @@ Grant Milestone Verifier is a reusable GenLayer primitive for grant programs. A 
 
 - Repository: https://github.com/FF12YY/grant-milestone-verifier
 - Grant agreement: https://raw.githubusercontent.com/FF12YY/grant-milestone-verifier/master/examples/grant-agreement.md
-- Milestone evidence: https://raw.githubusercontent.com/FF12YY/grant-milestone-verifier/67a2369/examples/milestone-report.md
+- Milestone evidence: https://raw.githubusercontent.com/FF12YY/grant-milestone-verifier/2fc37c7bbf554be4651e12a4b353d4b1b3d01982/examples/milestone-report.md
 - Contract: `0xC3A68974608A62F6e33c22c5F8f7B6E6767c8dEF`
 - Deploy transaction: `0x699d72fcb9248743f617a6660df15055b2310a09a25aeaafa2195e76489c90b5`
-- Milestone submission transaction: `0xa779fecf7e1100fcfd654be09257e59dcfdb3a9f32a7b2065a6a1eec12ec09a9`
-- Assessment transaction: `0x42b3c23f384ab74401671536f094759e4ada741c15554c9c8cc1cd07aac79094`
-- Live milestone: `ms-02`
+- Milestone submission transaction: `0xe8784b4397201469596545e1dd0fe71650fab2f46bdb86962343a9f6a3b92582`
+- Assessment transaction: `0x32c892488eed86788a89ccd9f1520dc775435293fcaf2411228732d18b17c9b0`
+- Live milestone: `ms-03`
 - Live result: `APPROVED` - code, demo, docs and tests evidenced, `present_mask=15`, `missing_mask=0`
 
 ## Reviewer checklist
