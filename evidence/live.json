@@ -7,7 +7,7 @@
     "grant_id": "genlayer-eco-01",
     "program": "GenLayer Ecosystem Grants",
     "grantee": "Acme Labs",
-    "agreement_url": "https://raw.githubusercontent.com/FF12YY/grant-milestone-verifier/master/examples/grant-agreement.md",
+    "agreement_url": "https://raw.githubusercontent.com/fan-yu0/grant-milestone-verifier/master/examples/grant-agreement.md",
     "required_mask": 15,
     "required": [
       "code",
@@ -22,7 +22,7 @@
   "milestone": {
     "milestone_id": "ms-03",
     "title": "Milestone 1: agent runtime",
-    "evidence_url": "https://raw.githubusercontent.com/FF12YY/grant-milestone-verifier/2fc37c7bbf554be4651e12a4b353d4b1b3d01982/examples/milestone-report.md",
+    "evidence_url": "https://raw.githubusercontent.com/fan-yu0/grant-milestone-verifier/2fc37c7bbf554be4651e12a4b353d4b1b3d01982/examples/milestone-report.md",
     "submitted_on": "2026-12-15",
     "submission_tx": "0xe8784b4397201469596545e1dd0fe71650fab2f46bdb86962343a9f6a3b92582",
     "assessment_tx": "0x32c892488eed86788a89ccd9f1520dc775435293fcaf2411228732d18b17c9b0",
