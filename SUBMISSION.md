@@ -13,8 +13,8 @@ Grant Milestone Verifier is a reusable GenLayer primitive for grant programs. A 
 - Repository: https://github.com/Fan-Yu0/grant-milestone-verifier
 - Grant agreement: examples/grant-agreement.md
 - Milestone evidence: examples/milestone-report.md
-- Contract: `CONTRACT_ADDRESS`
-- Deploy transaction: `DEPLOY_TX`
+- Contract: `0xC3A68974608A62F6e33c22c5F8f7B6E6767c8dEF`
+- Deploy transaction: `0x699d72fcb9248743f617a6660df15055b2310a09a25aeaafa2195e76489c90b5`
 - Assessment transaction: `ASSESS_TX`
 - Live result: `APPROVED` — code, demo, docs and tests evidenced, missing mask `0`
 

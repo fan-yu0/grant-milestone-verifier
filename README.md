@@ -89,8 +89,8 @@ stability.
 | Field | Value |
 | --- | --- |
 | Network | GenLayer Studio |
-| Contract | `CONTRACT_ADDRESS` |
-| Deploy tx | `DEPLOY_TX` |
+| Contract | `0xC3A68974608A62F6e33c22c5F8f7B6E6767c8dEF` |
+| Deploy tx | `0x699d72fcb9248743f617a6660df15055b2310a09a25aeaafa2195e76489c90b5` |
 | Live milestone | `ms-01` |
 | Live result | `APPROVED` — code, demo, docs and tests evidenced |
 
