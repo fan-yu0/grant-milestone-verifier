@@ -22,7 +22,7 @@ that decides whether money is released. GenLayer validators each fetch the
 evidence, agree on the deliverable mask, and only then does the deterministic
 release rule run.
 
-## Deliverable policy (`grant-milestone-v1`)
+## Deliverable policy (`grant-milestone-v2`)
 
 | Bit | Deliverable |
 | --- | --- |
@@ -43,23 +43,34 @@ Decision order:
 `present_mask`, `missing_mask`, consistency and the full reasoning trail are
 stored on-chain, so a program officer can audit the result.
 
+## Trusted submission date
+
+`submit_milestone` accepts a `submitted_on` date only when it matches the
+transaction's trusted UTC date. A caller cannot backdate a post-deadline
+submission by supplying an earlier date: the contract reverts before storing
+the milestone. The trusted date comes from the GenLayer message context, not
+from the grantee's input, and `assess` compares that stored date with the
+grant's due date.
+
 ## Contract interface
 
 | Function | Type | Notes |
 | --- | --- | --- |
 | `register_grant(grant_id, program, grantee, agreement_url, required_mask, due_date)` | write | Validates IDs, HTTPS agreement URL, 1..31 mask, real calendar date |
-| `submit_milestone(milestone_id, grant_id, title, evidence_url, submitted_on)` | write | Permissionless evidence submission; records the submitter |
+| `submit_milestone(milestone_id, grant_id, title, evidence_url, submitted_on)` | write | Permissionless evidence submission; `submitted_on` must equal the trusted transaction date |
 | `assess(milestone_id)` | write | Permissionless re-assessment; runs the consensus read |
 | `withdraw_milestone(milestone_id)` | write | Grant publisher only |
 | `withdraw_grant(grant_id)` | write | Grant publisher only |
 | `get_grant(grant_id)` | view | Grant terms and required bits |
 | `get_milestone(milestone_id)` | view | Decision, present/missing masks, consistency, reasoning |
-| `is_milestone_approved(milestone_id)` | view | Boolean release signal for escrow or payout contracts |
+| `is_milestone_approved(milestone_id)` | view | Boolean release signal; false once the parent grant is withdrawn |
 | `list_by_grant(grant_id)` | view | Milestone ids for a grant |
 | `policy_meta()` | view | Frozen bits and decision values |
 
 Other contracts consume `is_milestone_approved(milestone_id)` to release a
-tranche or accrue a grant payment.
+tranche or accrue a grant payment. The signal is live: withdrawing the parent
+grant invalidates every previously approved milestone for that grant, even
+though the historical decision record remains available for audit.
 
 ## Fail-closed evidence handling
 
@@ -77,25 +88,32 @@ normally and becomes `BLOCKED`, not a fabricated review.
 python -m pytest tests/direct -q
 ```
 
-The 16 direct-mode tests mock both web fetches and the LLM call to exercise the
+The 18 direct-mode tests mock both web fetches and the LLM call to exercise the
 full leader-side state machine: approval, extra deliverables, partial
 approval, no required deliverable, late submission, unreadable agreement,
 unreadable evidence, contradictory evidence, duplicate IDs, invalid masks and
-dates, publisher-only withdrawal, fail-closed validation, listing and policy
-stability.
+dates, publisher-only withdrawal, a backdated post-deadline submission,
+withdrawal invalidating an existing approval, fail-closed validation, listing
+and policy stability.
 
 ## Live deployment
 
 | Field | Value |
 | --- | --- |
 | Network | GenLayer Studio |
-| Contract | `0xC3A68974608A62F6e33c22c5F8f7B6E6767c8dEF` |
-| Deploy tx | `0x699d72fcb9248743f617a6660df15055b2310a09a25aeaafa2195e76489c90b5` |
-| Grant | `genlayer-eco-01` |
-| Live milestone | `ms-03` |
-| Milestone submit tx | `0xe8784b4397201469596545e1dd0fe71650fab2f46bdb86962343a9f6a3b92582` |
-| Assessment tx | `0x32c892488eed86788a89ccd9f1520dc775435293fcaf2411228732d18b17c9b0` |
-| Live result | `APPROVED` - code, demo, docs and tests evidenced |
+| Contract | `0x0Ae2D735c224B5B6827FC690B22469182006C5c9` |
+| Deploy tx | `0xe3533a08a19dc757a0250d1795e4f64b65cea4475ac04faf6129ca1246efea6f` |
+| Grant | `genlayer-eco-v2` |
+| Grant registration tx | `0x12e53ffb923ad95ca29b77c1ab376427a5e29db8cbeab4ad1f9495e463b0f7f4` |
+| Live milestone | `ms-v2` |
+| Milestone submit tx | `0xf9f963e31707ced5214808eb0853ed9145fd82706d3c7701d2f92918f6664353` |
+| Assessment tx | `0xd7f44dbee41e12dae29748ba0256e2983210b90edb39c023e7c640b94635ee47` |
+| Withdrawal tx | `0x70e3eaaa8fa8bc76b1568e7d0400aa495b4870c2deb5c557a4b022791565eb85` |
+| Live decision | `APPROVED` - code, demo, docs and tests evidenced |
 | Masks | `present_mask=15`, `missing_mask=0` |
+| Release check | `is_milestone_approved` was `true` before withdrawal and `false` after |
 
-See `evidence/live.json` for the captured assessment.
+The live scenario deliberately withdraws the parent grant after approval. The
+milestone decision remains `APPROVED` for audit, while the release signal
+flips to `false`. See `evidence/live.json` for the captured reads and
+transactions.

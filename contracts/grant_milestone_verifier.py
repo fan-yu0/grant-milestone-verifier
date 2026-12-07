@@ -12,7 +12,7 @@ approves, blocks, or routes the milestone to human review.
 
 The grantee's summary is never trusted, and the payout decision is not a
 prompt result: the extracted mask is data, and the decision is a pure function
-over that mask and the recorded due date.
+over that mask, the trusted submission date, and the recorded due date.
 """
 
 import json
@@ -38,7 +38,7 @@ TESTS = 8
 ADOPTION = 16
 ALL_DELIVERABLES = 31
 
-POLICY_VERSION = "grant-milestone-v1"
+POLICY_VERSION = "grant-milestone-v2"
 FAIL_CLOSED_REASON = "grant agreement or milestone evidence could not be read"
 
 
@@ -137,6 +137,25 @@ class GrantMilestoneVerifier(gl.Contract):
         ly, lm, ld = self._parse_date(left, "submitted_on")
         ry, rm, rd = self._parse_date(right, "due_date")
         return self._day_number(ly, lm, ld) <= self._day_number(ry, rm, rd)
+
+    def _trusted_submission_date(self) -> str:
+        value = getattr(gl.message, "datetime", None)
+        if value is None:
+            raw = getattr(gl, "message_raw", None)
+            if isinstance(raw, dict):
+                value = raw.get("datetime")
+        if value is None:
+            raise gl.vm.UserError("trusted transaction timestamp is unavailable")
+        if hasattr(value, "isoformat"):
+            text = value.isoformat()
+        else:
+            text = str(value)
+        text = text.strip()
+        if len(text) < 10 or text[4] != "-" or text[7] != "-":
+            raise gl.vm.UserError("trusted transaction timestamp is malformed")
+        trusted = text[:10]
+        self._parse_date(trusted, "trusted submission date")
+        return trusted
 
     def _mask(self, value: int, label: str) -> int:
         mask = int(value)
@@ -398,6 +417,11 @@ Rules:
             raise gl.vm.UserError("title must be 2-160 characters")
         submitted_on = submitted_on.strip()
         self._parse_date(submitted_on, "submitted_on")
+        trusted_on = self._trusted_submission_date()
+        if submitted_on != trusted_on:
+            raise gl.vm.UserError(
+                "submitted_on must match the trusted transaction date"
+            )
 
         self.milestones[milestone_id] = Milestone(
             milestone_id=milestone_id,
@@ -502,6 +526,10 @@ Rules:
         if milestone_id not in self.milestones:
             return False
         milestone = self.milestones[milestone_id]
+        if milestone.grant_id not in self.grants:
+            return False
+        if self.grants[milestone.grant_id].state == WITHDRAWN:
+            return False
         return milestone.state == ASSESSED and int(milestone.decision) == APPROVED
 
     @gl.public.view

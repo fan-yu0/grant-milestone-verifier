@@ -1,4 +1,5 @@
 import json
+import sys
 
 
 GRANT = "genlayer-eco-01"
@@ -54,13 +55,24 @@ def _register(contract, vm, publisher, mask=15, due=DUE):
     )
 
 
+def _warp(vm, date):
+    timestamp = date + "T12:00:00Z"
+    vm.warp(timestamp)
+    gl = sys.modules.get("genlayer.gl")
+    if gl is not None and hasattr(gl, "message_raw"):
+        gl.message_raw["datetime"] = timestamp
+
+
 def _submit(
     contract,
     vm,
     submitter,
     submitted=SUBMITTED,
     evidence_url=EVIDENCE_URL,
+    warp=True,
 ):
+    if warp:
+        _warp(vm, submitted)
     vm.sender = submitter
     contract.submit_milestone(
         MILESTONE,
@@ -152,6 +164,20 @@ def test_late_submission_is_blocked(
     result = contract.get_milestone(MILESTONE)
     assert result["decision"] == 3
     assert "due date" in result["reasoning"]
+
+
+def test_backdated_submission_is_rejected(
+    direct_vm, direct_deploy, direct_alice, direct_bob
+):
+    contract = direct_deploy("contracts/grant_milestone_verifier.py")
+    _register(contract, direct_vm, direct_alice)
+    _warp(direct_vm, "2027-01-01")
+    try:
+        _submit(contract, direct_vm, direct_bob, submitted=SUBMITTED, warp=False)
+        raised = False
+    except Exception:
+        raised = True
+    assert raised is True
 
 
 def test_unreadable_agreement_needs_review(
@@ -303,7 +329,7 @@ def test_list_by_grant_returns_only_its_milestones(
 def test_policy_meta_is_stable(direct_deploy):
     contract = direct_deploy("contracts/grant_milestone_verifier.py")
     p = contract.policy_meta()
-    assert p["policy_version"] == "grant-milestone-v1"
+    assert p["policy_version"] == "grant-milestone-v2"
     assert p["approved"] == 1
     assert p["partial"] == 2
     assert p["blocked"] == 3
@@ -329,3 +355,21 @@ def test_withdrawn_grant_rejects_new_milestones(
     except Exception:
         raised = True
     assert raised is True
+
+
+def test_withdrawn_grant_invalidates_existing_approval(
+    direct_vm, direct_deploy, direct_alice, direct_bob
+):
+    contract = direct_deploy("contracts/grant_milestone_verifier.py")
+    _register(contract, direct_vm, direct_alice)
+    _submit(contract, direct_vm, direct_bob)
+    _mock(direct_vm, finding=_finding(present=15))
+
+    contract.assess(MILESTONE)
+    assert contract.is_milestone_approved(MILESTONE) is True
+
+    direct_vm.sender = direct_alice
+    contract.withdraw_grant(GRANT)
+
+    assert contract.get_grant(GRANT)["state"] == 2
+    assert contract.is_milestone_approved(MILESTONE) is False
